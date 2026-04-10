@@ -40,6 +40,9 @@ export class PromptPanelProvider implements vscode.WebviewViewProvider {
         case 'openProjectPrompts':
           this.store.openProjectPromptsFile();
           break;
+        case 'sendToChat':
+          this.sendToChat(message.text as string);
+          break;
         case 'reload':
           this.reload();
           break;
@@ -69,6 +72,20 @@ export class PromptPanelProvider implements vscode.WebviewViewProvider {
     );
 
     return html;
+  }
+
+  private async sendToChat(text: string): Promise<void> {
+    try {
+      await vscode.commands.executeCommand('workbench.action.chat.open', {
+        query: text,
+        isPartialQuery: true,
+      });
+      vscode.window.setStatusBarMessage('$(comment) Prompt staged in Chat — press Enter to send', 3000);
+    } catch {
+      // Chat panel not available (no Copilot/Cline) — fall back to clipboard
+      await vscode.env.clipboard.writeText(text);
+      vscode.window.showInformationMessage('Chat panel unavailable — prompt copied to clipboard instead.');
+    }
   }
 
   private insertIntoTerminal(text: string): void {

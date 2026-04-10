@@ -109,6 +109,7 @@
   }
   .action-btn:hover { color:var(--accent); background:rgba(46,91,255,0.15); }
   .action-btn.insert:hover { color:#22c55e; }
+  .action-btn.chat-btn:hover { color:#a78bfa; }
   .action-btn.copy-btn:hover { color:#f59e0b; }
   .count-badge { font-size:9px; color:var(--muted); background:rgba(46,91,255,0.12); border-radius:10px; padding:1px 5px; margin-left:4px; }
   .status-bar { padding:5px 12px; border-top:1px solid var(--border); font-size:9px; color:var(--muted); letter-spacing:1px; text-transform:uppercase; flex-shrink:0; background:rgba(0,0,0,0.3); }
@@ -193,6 +194,7 @@ function render() {
             '</div>' +
             '<div class="prompt-actions">' +
               '<button class="action-btn insert" ' + dataText + ' title="Insert into terminal">&#9166;</button>' +
+              '<button class="action-btn chat-btn" ' + dataText + ' title="Send to Chat panel (Copilot/Cline)">&#9000;</button>' +
               '<button class="action-btn copy-btn" ' + dataText + ' title="Copy to clipboard">&#8680;</button>' +
             '</div>' +
           '</div>';
@@ -216,6 +218,11 @@ document.getElementById('library').addEventListener('click', function(e) {
   if (target.classList.contains('insert') || (target.closest && target.closest('.insert'))) {
     var btn = target.closest && target.closest('[data-text]');
     if (btn) vscode.postMessage({ command: 'insertPrompt', text: btn.dataset.text });
+    return;
+  }
+  if (target.classList.contains('chat-btn') || (target.closest && target.closest('.chat-btn'))) {
+    var btnC = target.closest && target.closest('[data-text]');
+    if (btnC) vscode.postMessage({ command: 'sendToChat', text: btnC.dataset.text });
     return;
   }
   if (target.classList.contains('copy-btn') || (target.closest && target.closest('.copy-btn'))) {
