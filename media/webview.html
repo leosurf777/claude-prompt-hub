@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline';">
+<style>
+  :root {
+    --bg:     #0d1117;
+    --blue:   #2E5BFF;
+    --accent: #60A5FA;
+    --border: rgba(46,91,255,0.45);
+    --glow:   rgba(46,91,255,0.18);
+    --text:   #e2e8f0;
+    --muted:  rgba(226,232,240,0.5);
+    --radius: 8px;
+    --font:   'Courier New', monospace;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 12px;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .header {
+    padding: 10px 12px 8px;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+    background: rgba(0,0,0,0.4);
+  }
+  .header-title {
+    font-size: 0.75em;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent);
+    text-shadow: 0 0 10px var(--blue);
+    margin-bottom: 8px;
+  }
+  .search-wrap { position: relative; }
+  .search {
+    width: 100%;
+    background: rgba(0,0,0,0.5);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 11px;
+    padding: 6px 28px 6px 10px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .search:focus { border-color: var(--blue); box-shadow: 0 0 8px var(--glow); }
+  .search::placeholder { color: var(--muted); }
+  .search-clear {
+    position: absolute; right: 8px; top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted); cursor: pointer; font-size: 14px;
+    line-height: 1; display: none;
+  }
+  .search-clear.visible { display: block; }
+  .toolbar { display: flex; gap: 4px; margin-top: 7px; }
+  .tb-btn {
+    flex: 1; padding: 4px 6px;
+    background: transparent; border: 1px solid var(--border);
+    border-radius: 4px; color: var(--muted);
+    font-family: var(--font); font-size: 10px;
+    text-transform: uppercase; letter-spacing: 0.5px;
+    cursor: pointer; transition: all 0.2s; white-space: nowrap;
+  }
+  .tb-btn:hover { color: var(--accent); border-color: var(--blue); background: var(--glow); }
+  .scroll-area { flex: 1; overflow-y: auto; padding: 8px 0 16px; }
+  .scroll-area::-webkit-scrollbar { width: 4px; }
+  .scroll-area::-webkit-scrollbar-track { background: transparent; }
+  .scroll-area::-webkit-scrollbar-thumb { background: rgba(46,91,255,0.3); border-radius: 2px; }
+  .scroll-area::-webkit-scrollbar-thumb:hover { background: var(--blue); }
+  .no-results { display:none; text-align:center; color:var(--muted); font-size:11px; padding:24px 16px; letter-spacing:1px; }
+  .category { margin-bottom: 2px; }
+  .cat-header {
+    display:flex; align-items:center; gap:6px;
+    padding: 6px 12px 4px; cursor:pointer;
+    color:var(--muted); font-size:10px;
+    text-transform:uppercase; letter-spacing:1.5px;
+    user-select:none; transition:color 0.15s;
+  }
+  .cat-header:hover { color: var(--accent); }
+  .cat-chevron { margin-left:auto; font-size:9px; transition:transform 0.2s; }
+  .cat-chevron.collapsed { transform: rotate(-90deg); }
+  .cat-body.collapsed { display: none; }
+  .prompt-item {
+    display:flex; align-items:flex-start; gap:0;
+    margin: 2px 8px; border: 1px solid transparent;
+    border-radius: var(--radius); transition: all 0.15s; overflow:hidden;
+  }
+  .prompt-item:hover { border-color: var(--border); background: var(--glow); }
+  .prompt-main { flex:1; padding:7px 8px; cursor:pointer; min-width:0; }
+  .prompt-title { font-size:11px; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-bottom:2px; }
+  .prompt-preview { font-size:10px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .prompt-actions { display:flex; flex-direction:column; gap:0; flex-shrink:0; opacity:0; transition:opacity 0.15s; }
+  .prompt-item:hover .prompt-actions { opacity:1; }
+  .action-btn {
+    padding:4px 7px; background:transparent; border:none;
+    color:var(--muted); cursor:pointer; font-size:11px;
+    transition:color 0.15s, background 0.15s; line-height:1.4;
+  }
+  .action-btn:hover { color:var(--accent); background:rgba(46,91,255,0.15); }
+  .action-btn.insert:hover { color:#22c55e; }
+  .action-btn.copy-btn:hover { color:#f59e0b; }
+  .count-badge { font-size:9px; color:var(--muted); background:rgba(46,91,255,0.12); border-radius:10px; padding:1px 5px; margin-left:4px; }
+  .status-bar { padding:5px 12px; border-top:1px solid var(--border); font-size:9px; color:var(--muted); letter-spacing:1px; text-transform:uppercase; flex-shrink:0; background:rgba(0,0,0,0.3); }
+  .status-bar span { color: var(--accent); }
+  mark { background:rgba(46,91,255,0.35); color:#e2e8f0; border-radius:2px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-title">&#9881; Prompt Hub</div>
+  <div class="search-wrap">
+    <input class="search" id="search" placeholder="Search prompts..." autocomplete="off" spellcheck="false">
+    <span class="search-clear" id="clear-btn" title="Clear">&#10005;</span>
+  </div>
+  <div class="toolbar">
+    <button class="tb-btn" id="edit-global-btn">Global</button>
+    <button class="tb-btn" id="edit-project-btn">Project</button>
+    <button class="tb-btn" id="reload-btn">&#8635; Reload</button>
+  </div>
+</div>
+
+<div class="scroll-area">
+  <div class="no-results" id="no-results">No prompts match your search.</div>
+  <div id="library"></div>
+</div>
+
+<div class="status-bar"><span id="prompt-count">0</span> prompts ready</div>
+
+<script>
+const vscode = acquireVsCodeApi();
+let library = { categories: [] };
+let query = '';
+let collapsed = {};
+
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function hlText(text, q) {
+  if (!q) return esc(text);
+  const parts = esc(text).split(new RegExp('(' + esc(q).replace(/[\\^$.|?*+()[\]{}]/g, '\\$&') + ')', 'gi'));
+  return parts.map((p, i) => i % 2 === 1 ? '<mark>' + p + '</mark>' : p).join('');
+}
+
+function render() {
+  const lib = document.getElementById('library');
+  const noResults = document.getElementById('no-results');
+  lib.innerHTML = '';
+  const q = query.toLowerCase().trim();
+  let total = 0;
+
+  for (const cat of library.categories) {
+    const filtered = q
+      ? cat.prompts.filter(p =>
+          p.title.toLowerCase().includes(q) ||
+          p.text.toLowerCase().includes(q) ||
+          (p.tags || []).some(t => t.toLowerCase().includes(q)))
+      : cat.prompts;
+
+    if (!filtered.length) continue;
+    total += filtered.length;
+    const isCollapsed = !q && collapsed[cat.name];
+
+    const catEl = document.createElement('div');
+    catEl.className = 'category';
+    catEl.innerHTML =
+      '<div class="cat-header" data-cat="' + esc(cat.name) + '">' +
+        '<span>' + esc(cat.icon) + '</span>' +
+        '<span>' + esc(cat.name) + '</span>' +
+        '<span class="count-badge">' + filtered.length + '</span>' +
+        '<span class="cat-chevron' + (isCollapsed ? ' collapsed' : '') + '">&#9660;</span>' +
+      '</div>' +
+      '<div class="cat-body' + (isCollapsed ? ' collapsed' : '') + '">' +
+        filtered.map(function(p) {
+          var preview = p.text.length > 65 ? p.text.slice(0, 65) + '\u2026' : p.text;
+          var dataText = 'data-text="' + esc(p.text) + '"';
+          return '<div class="prompt-item" ' + dataText + '>' +
+            '<div class="prompt-main" title="' + esc(p.text) + '">' +
+              '<div class="prompt-title">' + hlText(p.title, q) + '</div>' +
+              '<div class="prompt-preview">' + hlText(preview, q) + '</div>' +
+            '</div>' +
+            '<div class="prompt-actions">' +
+              '<button class="action-btn insert" ' + dataText + ' title="Insert into terminal">&#9166;</button>' +
+              '<button class="action-btn copy-btn" ' + dataText + ' title="Copy to clipboard">&#8680;</button>' +
+            '</div>' +
+          '</div>';
+        }).join('') +
+      '</div>';
+    lib.appendChild(catEl);
+  }
+
+  noResults.style.display = total === 0 ? 'block' : 'none';
+  document.getElementById('prompt-count').textContent = total;
+}
+
+document.getElementById('library').addEventListener('click', function(e) {
+  var target = e.target;
+  var header = target.closest && target.closest('.cat-header');
+  if (header && !query) {
+    var name = header.dataset.cat;
+    collapsed[name] = !collapsed[name];
+    render(); return;
+  }
+  if (target.classList.contains('insert') || (target.closest && target.closest('.insert'))) {
+    var btn = target.closest && target.closest('[data-text]');
+    if (btn) vscode.postMessage({ command: 'insertPrompt', text: btn.dataset.text });
+    return;
+  }
+  if (target.classList.contains('copy-btn') || (target.closest && target.closest('.copy-btn'))) {
+    var btn2 = target.closest && target.closest('[data-text]');
+    if (btn2) vscode.postMessage({ command: 'copyPrompt', text: btn2.dataset.text });
+    return;
+  }
+  var main = target.closest && target.closest('.prompt-main');
+  if (main) {
+    var item = main.closest('.prompt-item');
+    if (item) vscode.postMessage({ command: 'insertPrompt', text: item.dataset.text });
+  }
+});
+
+var searchEl = document.getElementById('search');
+var clearBtn = document.getElementById('clear-btn');
+searchEl.addEventListener('input', function() {
+  query = searchEl.value;
+  clearBtn.classList.toggle('visible', query.length > 0);
+  render();
+});
+searchEl.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') { searchEl.value = ''; query = ''; clearBtn.classList.remove('visible'); render(); }
+});
+clearBtn.addEventListener('click', function() {
+  searchEl.value = ''; query = ''; clearBtn.classList.remove('visible'); searchEl.focus(); render();
+});
+document.getElementById('edit-global-btn').addEventListener('click', function() { vscode.postMessage({ command: 'openGlobalPrompts' }); });
+document.getElementById('edit-project-btn').addEventListener('click', function() { vscode.postMessage({ command: 'openProjectPrompts' }); });
+document.getElementById('reload-btn').addEventListener('click', function() { vscode.postMessage({ command: 'reload' }); });
+
+window.addEventListener('message', function(event) {
+  if (event.data.command === 'updateLibrary') { library = event.data.library; render(); }
+});
+</script>
+</body>
+</html>

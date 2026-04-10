@@ -1,0 +1,222 @@
+{
+  "categories": [
+    {
+      "name": "Session Start",
+      "icon": "▶",
+      "prompts": [
+        {
+          "title": "Continue Industry WMS",
+          "text": "Continue Industry WMS from where we left off. Load memory files and resume from the last stopping point.",
+          "tags": ["wms", "session"]
+        },
+        {
+          "title": "Start Phase 2 — WMS Core",
+          "text": "Start Phase 2 of Industry WMS: warehouse locations, stock quants, pick orders, lot tracking, and putaway rules. Read the spec at docs/superpowers/specs/ first.",
+          "tags": ["wms", "phase2"]
+        },
+        {
+          "title": "Load project context",
+          "text": "Read the memory files and give me a 5-bullet summary of where we are, what was last completed, and what the next task is.",
+          "tags": ["context", "session"]
+        },
+        {
+          "title": "What's left in this phase?",
+          "text": "Check the current plan file in docs/superpowers/plans/ and tell me which tasks are done and which are remaining.",
+          "tags": ["status", "planning"]
+        }
+      ]
+    },
+    {
+      "name": "Development",
+      "icon": "⚙",
+      "prompts": [
+        {
+          "title": "Add feature with TDD",
+          "text": "Write a failing test first, then implement the feature to make it pass. Follow TDD London School (mock-first). Feature: ",
+          "tags": ["tdd", "dev"]
+        },
+        {
+          "title": "Run tests + fix failures",
+          "text": "Run the full test suite, diagnose any failures, and fix them. Do not mark complete until all tests pass.",
+          "tags": ["testing", "dev"]
+        },
+        {
+          "title": "Explain this code",
+          "text": "Explain what this code does, why it was built this way, and any non-obvious design decisions. Be concise.",
+          "tags": ["explain", "learning"]
+        },
+        {
+          "title": "Refactor — clean only",
+          "text": "Refactor for clarity only. Do not change behavior, add features, or add error handling that isn't needed. Show me what you changed and why.",
+          "tags": ["refactor", "dev"]
+        },
+        {
+          "title": "Find the bug",
+          "text": "Diagnose the root cause of this issue. Read the error, check assumptions, do not retry the same thing twice. Propose one targeted fix.",
+          "tags": ["debug", "dev"]
+        },
+        {
+          "title": "Add FastAPI route",
+          "text": "Add a new FastAPI route following the existing pattern in src/routers/. Use require_permission() dependency, TemplateResponse(request=request, name=..., context={...}), and write a test first.",
+          "tags": ["fastapi", "wms", "dev"]
+        }
+      ]
+    },
+    {
+      "name": "Code Review",
+      "icon": "🔍",
+      "prompts": [
+        {
+          "title": "Review last commit",
+          "text": "Review the last commit for correctness, security issues, and anything that doesn't match the project's patterns. Be strict.",
+          "tags": ["review", "git"]
+        },
+        {
+          "title": "Security check",
+          "text": "Check the recently modified files for security issues: SQL injection, XSS, exposed secrets, missing auth, and input validation gaps.",
+          "tags": ["security", "review"]
+        },
+        {
+          "title": "Check spec compliance",
+          "text": "Compare the current implementation against the spec in docs/superpowers/specs/. List what matches, what's missing, and what deviates.",
+          "tags": ["review", "spec"]
+        },
+        {
+          "title": "Performance review",
+          "text": "Look at the recent changes for N+1 queries, blocking async calls, missing indexes, or other performance issues.",
+          "tags": ["performance", "review"]
+        }
+      ]
+    },
+    {
+      "name": "Git & GitHub",
+      "icon": "⎇",
+      "prompts": [
+        {
+          "title": "Commit at milestone",
+          "text": "Find a clean stopping point, commit all relevant changes with a clear message (no Epicor/Odoo references), and push to GitHub master.",
+          "tags": ["git", "commit"]
+        },
+        {
+          "title": "Check git status",
+          "text": "Run git status and git log --oneline -10. Tell me what's uncommitted, what's staged, and what the last 10 commits look like.",
+          "tags": ["git", "status"]
+        },
+        {
+          "title": "Stage only relevant files",
+          "text": "Stage only the files relevant to the current task. Do not add .env, secrets, or generated files. Show me what you're staging before committing.",
+          "tags": ["git", "staging"]
+        }
+      ]
+    },
+    {
+      "name": "Industry WMS",
+      "icon": "🏭",
+      "prompts": [
+        {
+          "title": "Run demo setup + launch",
+          "text": "Run python scripts/demo_setup.py then uvicorn main:app --host 127.0.0.1 --port 8001 --reload",
+          "tags": ["wms", "run"]
+        },
+        {
+          "title": "Add permission to role",
+          "text": "Add a new permission code to the Industry WMS permission system. Update src/permissions/seed.py and regenerate the seed. Follow the existing pattern (code, name, module).",
+          "tags": ["wms", "permissions"]
+        },
+        {
+          "title": "New Alembic migration",
+          "text": "Create a new Alembic migration for the schema changes. Update alembic/versions/ with the correct upgrade/downgrade, keeping the manual migration pattern from 001_initial_schema.py.",
+          "tags": ["wms", "database", "alembic"]
+        },
+        {
+          "title": "Add nav item to sidebar",
+          "text": "Add a new nav link to templates/v2/base_v2.html sidebar. Use the correct section (Operations / Commerce / The Pipeline / System) and add the active class logic.",
+          "tags": ["wms", "ui", "template"]
+        },
+        {
+          "title": "Add KPI card to dashboard",
+          "text": "Add a new KPI card to templates/v2/dashboard.html and its corresponding data key in src/routers/dashboard.py. Match the existing card pattern exactly.",
+          "tags": ["wms", "ui", "dashboard"]
+        },
+        {
+          "title": "Check UI consistency",
+          "text": "Review any newly added templates or components. Verify they use quantum-blue.css classes, the correct TemplateResponse(request=request, name=...) pattern, and extend base_v2.html where appropriate.",
+          "tags": ["wms", "ui", "review"]
+        },
+        {
+          "title": "Connect Supabase",
+          "text": "Help me set up the real Supabase connection. I need to update ASYNC_DATABASE_URL in .env, run alembic upgrade head, python -m src.permissions.seed, and python scripts/create_admin.py.",
+          "tags": ["wms", "supabase", "database"]
+        }
+      ]
+    },
+    {
+      "name": "AI Agents",
+      "icon": "◉",
+      "prompts": [
+        {
+          "title": "Dispatch subagents in parallel",
+          "text": "Dispatch all of the following tasks as parallel subagents in a single message. Do not start them sequentially.",
+          "tags": ["agents", "parallel"]
+        },
+        {
+          "title": "Save to memory",
+          "text": "Save the key decisions and context from this session to the memory files in ~/.claude/projects/. Update MEMORY.md index too.",
+          "tags": ["memory", "agents"]
+        },
+        {
+          "title": "Plan before coding",
+          "text": "Before writing any code, produce a concise plan: what files will be created or modified, what the approach is, and what tests will verify it. Wait for my approval before proceeding.",
+          "tags": ["planning", "agents"]
+        },
+        {
+          "title": "Stop and summarize",
+          "text": "Stop where you are. Summarize: what was completed, what's in progress, what's next, and any blockers or concerns you noticed.",
+          "tags": ["summary", "agents"]
+        }
+      ]
+    },
+    {
+      "name": "Database",
+      "icon": "🗄",
+      "prompts": [
+        {
+          "title": "Check async patterns",
+          "text": "Review the database code for correct async/await usage. Look for sync calls inside async functions, missing awaits, and improper session handling.",
+          "tags": ["database", "async"]
+        },
+        {
+          "title": "Optimize a query",
+          "text": "Look at this query and suggest optimizations: missing indexes, N+1 patterns, unnecessary joins, or opportunities for eager loading with selectinload().",
+          "tags": ["database", "performance"]
+        }
+      ]
+    },
+    {
+      "name": "Quick Actions",
+      "icon": "⚡",
+      "prompts": [
+        {
+          "title": "What just broke?",
+          "text": "Something just broke. Read the error output, trace the root cause, and propose one fix. Do not make multiple changes at once.",
+          "tags": ["debug", "quick"]
+        },
+        {
+          "title": "Show project structure",
+          "text": "Show me the current project structure (key files and directories only — skip node_modules, venv, __pycache__). One line per entry.",
+          "tags": ["structure", "quick"]
+        },
+        {
+          "title": "What's running on port 8001?",
+          "text": "Check if the Industry WMS server is running on port 8001. If not, start it with: uvicorn main:app --host 127.0.0.1 --port 8001 --reload",
+          "tags": ["run", "quick", "wms"]
+        },
+        {
+          "title": "Don't push to GitHub yet",
+          "text": "Do not push to GitHub. We are in stealth development mode. Only commit locally at this stage.",
+          "tags": ["git", "quick"]
+        }
+      ]
+    }
+  ]
+}

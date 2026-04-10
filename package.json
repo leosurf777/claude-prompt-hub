@@ -1,0 +1,90 @@
+{
+  "name": "claude-prompt-hub",
+  "displayName": "Claude Prompt Hub",
+  "description": "A searchable prompt library for Claude Code and AI agents. Click any prompt to inject it into your active terminal.",
+  "version": "1.0.0",
+  "publisher": "leosurf777",
+  "engines": { "vscode": "^1.85.0" },
+  "categories": ["Other", "Machine Learning"],
+  "keywords": ["claude", "ai", "prompts", "copilot", "productivity"],
+  "activationEvents": ["onStartupFinished"],
+  "main": "./out/extension.js",
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "claude-prompt-hub",
+          "title": "Claude Prompt Hub",
+          "icon": "media/icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "claude-prompt-hub": [
+        {
+          "type": "webview",
+          "id": "claudePromptHub.panel",
+          "name": "Prompt Library",
+          "icon": "media/icon.svg"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "claudePromptHub.quickPick",
+        "title": "Claude: Quick Prompt Search",
+        "category": "Claude"
+      },
+      {
+        "command": "claudePromptHub.openPromptFile",
+        "title": "Claude: Edit Prompt Library",
+        "category": "Claude"
+      },
+      {
+        "command": "claudePromptHub.reload",
+        "title": "Claude: Reload Prompts",
+        "category": "Claude"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "claudePromptHub.quickPick",
+        "key": "ctrl+shift+`",
+        "mac": "cmd+shift+`"
+      }
+    ],
+    "configuration": {
+      "title": "Claude Prompt Hub",
+      "properties": {
+        "claudePromptHub.globalPromptsPath": {
+          "type": "string",
+          "default": "",
+          "description": "Path to your global prompts JSON file. Defaults to ~/.claude/prompts.json"
+        },
+        "claudePromptHub.sendWithEnter": {
+          "type": "boolean",
+          "default": false,
+          "description": "Automatically press Enter after inserting a prompt into the terminal. Default is false (stage for review first)."
+        },
+        "claudePromptHub.theme": {
+          "type": "string",
+          "default": "quantum-blue",
+          "enum": ["quantum-blue", "vs-default"],
+          "description": "Sidebar panel visual theme."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "package": "vsce package"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/vscode": "^1.85.0",
+    "typescript": "^5.3.0",
+    "@vscode/vsce": "^2.24.0"
+  }
+}
